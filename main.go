@@ -22,7 +22,7 @@ func generateRandomElements(size int) []int {
 	x := rand.NewSource(time.Now().Unix())
 	rd := rand.New(x)
 	for i := 0; i < size; i++ {
-		slice[i] = rd.Intn(1000) + 1
+		slice[i] = rd.Intn(SIZE) + 1
 	}
 	return slice
 }
@@ -46,15 +46,15 @@ func maximum(data []int) int {
 func maxChunks(data []int) int {
 	// ваш код здесь
 	l := len(data)
-	if !(l >= CHUNKS) {
+	if l < CHUNKS {
 		return maximum(data)
 	}
 	var wg sync.WaitGroup
 	slicesMaxFromChuncks := make([]int, CHUNKS)
 	x := l / CHUNKS
-	ch := x
-	st := 0
 	for i := 0; i < CHUNKS; i++ {
+		st := i * x
+		ch := st + x
 		wg.Add(1)
 		if i == CHUNKS-1 {
 			ch = l
@@ -64,8 +64,7 @@ func maxChunks(data []int) int {
 			y := maximum(data[start:end])
 			slicesMaxFromChuncks[ind] = y
 		}(i, st, ch)
-		st = ch
-		ch += x
+
 	}
 	wg.Wait()
 	return maximum(slicesMaxFromChuncks)
